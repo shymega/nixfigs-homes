@@ -98,7 +98,6 @@ in {
         distrobox
         dosbox
         elf2uf2-rs
-        encfs
         exiftool
         eza
         firefox
@@ -120,7 +119,7 @@ in {
         inetutils
         ispell
         jq
-        leafnode
+        leafnode1
         libnotify
         lynx
         mkcert
@@ -254,7 +253,7 @@ in {
     keybase.enable = true;
     gpg-agent = {
       enable = true;
-      pinentry.package = lib.mkForce pkgs.pinentry-gtk2;
+      pinentry.package = lib.mkForce pkgs.pinentry-gnome3;
       enableScDaemon = true;
       enableSshSupport = false;
       enableExtraSocket = true;
