@@ -9,6 +9,7 @@
   hostIs = name: hasosConfig && args.osConfig.networking.hostName == name;
 
   isMjolnir = hostIs "MJOLNIR-LINUX";
+  isMimir = hostIs "MIMIR-LINUX";
   isFreyr = hostIs "FREYR-LINUX";
   isHeimdall = hostIs "HEIMDALL-LINUX";
   isWork = hostIs "ct-lt-2506-nixos";
@@ -334,6 +335,20 @@ in {
           use_nearest_neighbor = false;
         };
       };
+
+      # X220T: psmouse.proto=imps merges the touchpad and TrackPoint into
+      # one generic wheel mouse. The global 0.5 is too fast for it, and
+      # libinput no longer knows it's a TrackPoint, so re-enable
+      # middle-button scrolling explicitly.
+      device = lib.optionals isMimir [
+        {
+          name = "imps/2-generic-wheel-mouse";
+          sensitivity = 0.0;
+          accel_profile = "adaptive";
+          scroll_method = "on_button_down";
+          scroll_button = 274; # BTN_MIDDLE
+        }
+      ];
 
       layer_rule = [
         {
