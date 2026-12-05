@@ -11,7 +11,6 @@
   isMjolnir = hostIs "MJOLNIR-LINUX";
   isFreyr = hostIs "FREYR-LINUX";
   isHeimdall = hostIs "HEIMDALL-LINUX";
-  isMimir = hostIs "MIMIR-LINUX";
   isWork = hostIs "ct-lt-2506-nixos";
   needsNoAtomicDrm = args.osConfig.nixfigs.graphical.needsNoAtomicDrm or false;
 
