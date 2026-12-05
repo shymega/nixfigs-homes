@@ -3058,11 +3058,11 @@
         "nur": "nur"
       },
       "locked": {
-        "lastModified": 1796479578,
-        "narHash": "sha256-R1lXWZPdJLt/EgWLH/wGh1YO+Uw3+TVs+zuqw4Zq/LQ=",
+        "lastModified": 1796479787,
+        "narHash": "sha256-9EnKoLwjOqOv34I4YWFcCCeSfFBsAFYsMNe6AhqqvrI=",
         "owner": "shymega",
         "repo": "nixfigs-common",
-        "rev": "bc9ca7cc3913465c9cc21449d036eb8814490a5f",
+        "rev": "0ffd1cb4ec9d8c7640e758f1b0019cafab51e249",
         "type": "github"
       },
       "original": {
@@ -3512,11 +3512,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796479233,
-        "narHash": "sha256-meiK8zLPu7jjCP9Ap77ENVq6fC8PxshjS+Ee6OgC5NE=",
+        "lastModified": 1796479697,
+        "narHash": "sha256-bj65uAAyTeqCvyStDu+XIqweX6pNxla9tXeOtgOYwgg=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "d20605af08ca9a306814369eeb7e4b405ca7e629",
+        "rev": "8e1643fe310c9452f987387f5c0ebaf5dde0ead4",
         "type": "github"
       },
       "original": {
@@ -3813,11 +3813,11 @@
         "twist-registries": "twist-registries"
       },
       "locked": {
-        "lastModified": 1796479511,
-        "narHash": "sha256-f5UkaHexqeOB7RDsnZQ40DHgCvYJTAtZFvBjjvQDJ3A=",
+        "lastModified": 1796479771,
+        "narHash": "sha256-hKIRQcLh/fHaCL3351evNFDweb2nj5p3fxEXustUTtA=",
         "owner": "shymega",
         "repo": "nixfigs-emacs.el",
-        "rev": "28c53475a03fed025abf121870cfb0ebf3294e5b",
+        "rev": "4a9f9571d351bf9509ad277577c96df5875ef966",
         "type": "github"
       },
       "original": {
