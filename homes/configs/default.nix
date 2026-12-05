@@ -211,7 +211,7 @@ in {
             with pkgs; [
               android-studio
               android-studio-for-platform
-              texlive.combined.scheme-full
+              texliveMedium
               virt-manager
               virtiofsd
             ]
