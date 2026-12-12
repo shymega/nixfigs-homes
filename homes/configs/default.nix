@@ -9,6 +9,7 @@
   hostPlatform,
   lib,
   libx,
+  osConfig ? null,
   ...
 }: let
   inherit (libx) isPC homePrefix isNixOS isLinux isDarwin;
@@ -76,7 +77,11 @@ in {
     stateVersion = "26.11";
     sessionVariables =
       {
-        OLLAMA_HOST = "mjolnir-linux.laperm-anoles.ts.net:11434";
+        # Hosts with services.ollama-fallback get a local-first endpoint.
+        OLLAMA_HOST =
+          if osConfig.services.ollama-fallback.enable or false
+          then "127.0.0.1:11434"
+          else "mjolnir-linux.laperm-anoles.ts.net:11434";
       }
       // config.systemd.user.sessionVariables;
     packages = with pkgs;
