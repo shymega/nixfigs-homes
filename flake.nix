@@ -137,7 +137,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
-    base16-schemes.url = "github:SenchoPens/base16.nix";
+    base16-schemes = {
+      url = "github:SenchoPens/base16.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     doom-emacs = {
       url = "github:doomemacs/doomemacs";
       flake = false;
