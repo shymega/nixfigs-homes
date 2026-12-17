@@ -65,6 +65,7 @@
     nixpkgs-shymega.follows = "nixfigs-pkgs/nixpkgs-shymega";
     nixfigs-helpers = {
       url = "github:shymega/nixfigs-helpers";
+      inputs.nixfigs-pkgs.follows = "nixfigs-pkgs";
       inputs.agenix.follows = "agenix";
       inputs.flake-compat.follows = "flake-compat";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -166,6 +167,7 @@
     };
     shypkgs-public = {
       url = "github:shymega/shypkgs-public";
+      inputs.nixfigs-pkgs.follows = "nixfigs-pkgs";
       inputs.nixfigs-helpers.follows = "nixfigs-helpers";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixpkgs-master.follows = "nixpkgs-master";
