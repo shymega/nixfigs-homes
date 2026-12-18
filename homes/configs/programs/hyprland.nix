@@ -20,6 +20,8 @@
   unlockResume = lib.getExe lockScripts.unlockResume;
   wasScheduledWake = lib.getExe lockScripts.wasScheduledWake;
   lockAndWait = lib.getExe lockScripts.lockAndWait;
+  dimBrightness = lib.getExe lockScripts.dimBrightness;
+  restoreBrightness = lib.getExe lockScripts.restoreBrightness;
 
   mkDpms = x:
     assert lib.assertMsg (x == "on" || x == "off")
@@ -449,7 +451,7 @@ in {
         # (or installed) on every session, and a failed DND toggle shouldn't
         # abort the rest of the lock/unlock chain.
         on_lock_cmd = "${lockPrep} && (swaync-client -dn || true) && hyprctl dispatch '${mkDpms "off"}'";
-        on_unlock_cmd = "${unlockResume} && (swaync-client -df || true) && hyprctl dispatch '${mkDpms "on"}'";
+        on_unlock_cmd = "${unlockResume} && (swaync-client -df || true) && hyprctl dispatch '${mkDpms "on"}'; ${restoreBrightness}";
         before_sleep_cmd = lockAndWait;
         # hypridle's idle listener timers aren't suspend-aware and don't
         # reset across a sleep cycle (see hyprwm/hypridle #73, #178), so a
@@ -461,7 +463,8 @@ in {
         # Skip forcing the display back on when the machine was woken by an
         # unattended RTC timer (see `wasScheduledWake`) -- nobody is there to
         # look at it, so turning it on just leaves it lit until the next
-        # idle cycle catches up.
+        # idle cycle catches up. The restart also drops the dim listener's
+        # pending on-resume, so brightness is restored here too.
         # `lockCmd` here is a self-heal, not a duplicate of `before_sleep_cmd`:
         # hyprlock aborts outright if a monitor gets torn down and recreated
         # while it's live-polling it (upstream hyprwm/hyprlock #991), which
@@ -472,13 +475,13 @@ in {
         # check is enough to tell "hyprlock survived" from "it died
         # mid-suspend and needs relaunching" without leaving the bare
         # "oopsie daisy" lock screen up until the next idle cycle relocks.
-        after_sleep_cmd = "${wasScheduledWake} || hyprctl dispatch '${mkDpms "on"}'; ${lockCmd}; (systemctl --user restart hypridle.service &disown)";
+        after_sleep_cmd = "${wasScheduledWake} || (hyprctl dispatch '${mkDpms "on"}'; ${restoreBrightness}); ${lockCmd}; (systemctl --user restart hypridle.service &disown)";
       };
       listener = [
         {
           timeout = 150;
-          on-timeout = "brightnessctl -s set 10";
-          on-resume = "brightnessctl -r";
+          on-timeout = dimBrightness;
+          on-resume = restoreBrightness;
         }
         {
           timeout = 290;
@@ -487,7 +490,7 @@ in {
         {
           timeout = 310;
           on-timeout = "hyprctl dispatch '${mkDpms "off"}'";
-          on-resume = "hyprctl dispatch '${mkDpms "on"}' && brightnessctl -r";
+          on-resume = "hyprctl dispatch '${mkDpms "on"}'; ${restoreBrightness}";
         }
         {
           # Hyprland wakes the monitor on any input while hyprlock is up

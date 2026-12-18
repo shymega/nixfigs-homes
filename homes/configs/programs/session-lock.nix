@@ -8,6 +8,10 @@
   playerctl = "${pkgs.playerctl}/bin/playerctl";
   pidof = "${pkgs.procps}/bin/pidof";
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
+  brightnessctl = lib.getExe pkgs.brightnessctl;
+
+  # Raw backlight value hypridle dims the panel to before locking.
+  dimLevel = "10";
 
   # Enumerate every output (sink) node at runtime: device topology varies
   # between machines, so the IDs are never hardcoded.
@@ -38,6 +42,35 @@ in {
     for id in $(${sinks}); do
       ${wpctl} set-mute "$id" 0
     done
+  '';
+
+  # Saves the current backlight level and dims to `dimLevel`. Skipped when
+  # already dimmed: hypridle restarts on every resume, so its dim listener
+  # can fire again before anything restored the panel, and saving then
+  # would overwrite the real level with the dim one. Machines without a
+  # backlight (`brightnessctl get` fails) are a no-op.
+  dimBrightness = pkgs.writeShellScriptBin "dim-brightness" ''
+    set -euo pipefail
+
+    cur=$(${brightnessctl} get 2>/dev/null) || exit 0
+    [ "$cur" -eq ${dimLevel} ] && exit 0
+
+    ${brightnessctl} --save set ${dimLevel}
+  '';
+
+  # Undoes `dimBrightness`. Called wherever the display comes back -- the
+  # idle listeners' on-resume, unlock, and after suspend -- since hypridle's
+  # restart in `after_sleep_cmd` drops the listeners' pending on-resume, so
+  # without this the panel stays dimmed after a resume. Only restores while
+  # the panel is still at `dimLevel`, so it never undoes a brightness that
+  # was changed by hand since.
+  restoreBrightness = pkgs.writeShellScriptBin "restore-brightness" ''
+    set -euo pipefail
+
+    cur=$(${brightnessctl} get 2>/dev/null) || exit 0
+    [ "$cur" -eq ${dimLevel} ] || exit 0
+
+    ${brightnessctl} --restore
   '';
 
   # Reports (via exit status) whether the most recent resume-from-suspend was
