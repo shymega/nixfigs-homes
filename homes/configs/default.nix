@@ -403,7 +403,6 @@ in {
         enter_accept = false;
         inline_height = 0;
         key_path = config.age.secrets.atuin_key.path;
-        session_path = config.age.secrets.atuin_session.path;
         secrets_filter = true;
         search_mode = "fuzzy";
         show_preview = true;
