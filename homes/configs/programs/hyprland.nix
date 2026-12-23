@@ -342,15 +342,23 @@ in {
       # one generic wheel mouse. The global 0.5 is too fast for it, and
       # libinput no longer knows it's a TrackPoint, so re-enable
       # middle-button scrolling explicitly.
-      device = lib.optionals isMimir [
-        {
-          name = "imps/2-generic-wheel-mouse";
-          sensitivity = 0.0;
-          accel_profile = "adaptive";
-          scroll_method = "on_button_down";
-          scroll_button = 274; # BTN_MIDDLE
-        }
-      ];
+      device =
+        lib.optionals isMimir [
+          {
+            name = "imps/2-generic-wheel-mouse";
+            sensitivity = 0.0;
+            accel_profile = "adaptive";
+            scroll_method = "on_button_down";
+            scroll_button = 274; # BTN_MIDDLE
+          }
+        ]
+        ++ [
+          {
+            name = "ploopy-thumb-trackball-mouse";
+            accel_profile = "flat";
+            sensitivity = 0.0;
+          }
+        ];
 
       layer_rule = [
         {
