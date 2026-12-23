@@ -11,6 +11,7 @@
   wasScheduledWake = lib.getExe lockScripts.wasScheduledWake;
   swaync-client = "${pkgs.swaynotificationcenter}/bin/swaync-client";
   swaymsg = lib.getExe' pkgs.sway "swaymsg";
+  wl-kbptr = lib.getExe pkgs.wl-kbptr;
 in {
   wayland.windowManager.sway = let
     modifier = "Mod4";
@@ -79,6 +80,10 @@ in {
           "${modifier}+Shift+Down" = "move container to output down";
           "${modifier}+Shift+Up" = "move container to output up";
           "${modifier}+Shift+Right" = "move container to output right";
+
+          # Keyboard-driven pointer. Commas are quoted as Sway splits commands on them.
+          "${modifier}+g" = "exec ${wl-kbptr} -o modes=floating','click -o mode_floating.source=detect";
+          "${modifier}+Shift+g" = "exec ${wl-kbptr} -o modes=tile','bisect";
 
           "${modifier}+v" = "floating toggle";
           "${modifier}+f" = "fullscreen toggle";

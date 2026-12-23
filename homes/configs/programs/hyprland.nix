@@ -43,6 +43,7 @@ in {
       lib.getExe default;
 
     hyprshot = lib.getExe pkgs.hyprshot;
+    wl-kbptr = lib.getExe pkgs.wl-kbptr;
     brightnessctl = lib.getExe pkgs.brightnessctl;
     swaync-client = "${pkgs.swaynotificationcenter}/bin/swaync-client";
 
@@ -176,6 +177,10 @@ in {
           (bindOpts "SUPER + left" (dsp.focus "left") {description = "Focus the window to the left";})
           (bindOpts "SUPER + right" (dsp.focus "right") {description = "Focus the window to the right";})
           (bindOpts "SUPER + up" (dsp.focus "up") {description = "Focus the window above";})
+
+          # Keyboard-driven pointer
+          (bindOpts "SUPER + G" (dsp.exec "${wl-kbptr} -o modes=floating,click -o mode_floating.source=detect") {description = "Click an on-screen target by its label";})
+          (bindOpts "SUPER + SHIFT + G" (dsp.exec "${wl-kbptr} -o modes=tile,bisect") {description = "Move the pointer anywhere from the keyboard";})
 
           # Swap windows
           (bindOpts "SUPER + CTRL + down" (dsp.swap "down") {description = "Swap the focused window with the one below";})
