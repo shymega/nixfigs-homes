@@ -301,7 +301,7 @@ in {
         };
         input = {
           follow_mouse = 1;
-          touchpad.natural_scroll = false;
+          touchpad.natural_scroll = true;
           touchdevice.enabled = false;
           sensitivity = 0.5;
           kb_layout = "us";
