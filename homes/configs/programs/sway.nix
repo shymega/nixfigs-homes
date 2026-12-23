@@ -47,7 +47,8 @@ in {
         repeat_delay = "300";
         repeat_rate = "30";
       };
-      input."ploopy-thumb-trackball-mouse" = {
+      # Sway matches on vendor:product:name, unlike Hyprland.
+      input."20547:23622:Ploopy_Thumb_Trackball_Mouse" = {
         accel_profile = "flat";
         pointer_accel = "0"; # negative is slower
       };
