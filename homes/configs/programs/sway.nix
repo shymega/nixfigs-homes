@@ -47,6 +47,10 @@ in {
         repeat_delay = "300";
         repeat_rate = "30";
       };
+      input."ploopy-thumb-trackball-mouse" = {
+        accel_profile = "flat";
+        pointer_accel = "0"; # negative is slower
+      };
       keybindings = lib.mkForce (
         workspaceBindings
         // {
