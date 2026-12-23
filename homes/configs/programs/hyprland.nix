@@ -301,6 +301,8 @@ in {
         };
         input = {
           follow_mouse = 1;
+          # Ignore small nudges when deciding to move focus.
+          follow_mouse_threshold = 30.0;
           touchpad.natural_scroll = true;
           touchdevice.enabled = false;
           sensitivity = 0.5;
@@ -327,6 +329,7 @@ in {
         render.direct_scanout = false;
         cursor = {
           no_hardware_cursors = true;
+          warp_on_change_workspace = 1;
         };
         debug = {
           disable_scale_checks = true;
@@ -357,6 +360,7 @@ in {
             name = "ploopy-thumb-trackball-mouse";
             accel_profile = "flat";
             sensitivity = 0.0;
+            scroll_factor = 2.0; # fewer wheel strokes
           }
         ];
 

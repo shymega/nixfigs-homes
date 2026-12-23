@@ -41,6 +41,8 @@ in {
     config = {
       inherit modifier terminal menu;
       bars = [];
+      # Bring the pointer along with keyboard focus, to save rolling the trackball.
+      focus.mouseWarping = "container";
       input."*" = {
         xkb_layout = "us,gb";
         xkb_options = "grp:alt_shift_toggle";
@@ -51,6 +53,7 @@ in {
       input."20547:23622:Ploopy_Thumb_Trackball_Mouse" = {
         accel_profile = "flat";
         pointer_accel = "0"; # negative is slower
+        scroll_factor = "2"; # fewer wheel strokes
       };
       keybindings = lib.mkForce (
         workspaceBindings
