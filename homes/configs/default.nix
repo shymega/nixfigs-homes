@@ -95,6 +95,8 @@ in {
         bc
         brightnessctl
         cloudflared
+        clustergit
+        cmc
         cocogitto
         curl
         dateutils
@@ -122,6 +124,7 @@ in {
         imagemagick
         imapsync
         inetutils
+        inwee
         ispell
         jq
         leafnode1
