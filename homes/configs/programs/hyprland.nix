@@ -613,17 +613,33 @@ in {
   ];
   services.swaync.enable = true;
 
-  services.wpaperd = {
+  services.wpaperd = let
+    wallpapers = "${inputs.nixfigs-wallpapers}/wallpapers";
+    # Until there are portrait wallpapers, every output uses the whole set.
+    hasPortrait = builtins.pathExists "${wallpapers}/portrait";
+    # Outputs that any kanshi profile rotates to portrait. wpaperd matches
+    # sections on the output description, same as kanshi's `criteria`.
+    portraitOutputs = lib.pipe config.services.kanshi.settings [
+      (lib.concatMap (s: s.profile.outputs or []))
+      (lib.filter (o: lib.elem (o.transform or null) ["90" "270" "flipped-90" "flipped-270"]))
+      (map (o: o.criteria))
+      lib.unique
+    ];
+  in {
     enable = true;
-    settings = {
-      default = {
-        duration = "15m";
-        sorting = "random";
-      };
-      any = {
-        path = "${inputs.nixfigs-wallpapers}/wallpapers/";
-      };
-    };
+    settings =
+      {
+        default = {
+          duration = "15m";
+          sorting = "random";
+        };
+        any.path =
+          if hasPortrait
+          then "${wallpapers}/landscape/"
+          else "${wallpapers}/";
+      }
+      // lib.optionalAttrs hasPortrait
+      (lib.genAttrs portraitOutputs (_: {path = "${wallpapers}/portrait/";}));
   };
 
   services.hyprpaper = {
