@@ -337,7 +337,8 @@ in {
         };
         animations.enabled = true;
         misc = {
-          allow_session_lock_restore = true;
+          # Only enabled temporarily, by `recover-hyprland`.
+          allow_session_lock_restore = false;
           anr_missed_pings = 10;
           disable_autoreload = false;
           disable_hyprland_guiutils_check = true;
@@ -623,12 +624,39 @@ in {
     };
   };
 
-  home.packages = lib.optionals config.wayland.windowManager.hyprland.enable [
+  home.packages =
+    lib.optional config.wayland.windowManager.hyprland.enable
+    # Replaces a crashed lockscreen. Targets the first Hyprland instance
+    # explicitly, so that it also works from a TTY or over SSH.
     (pkgs.writeShellScriptBin "recover-hyprland" ''
       set -euo pipefail
-      exec ${lib.getExe config.programs.hyprlock.package}
-    '')
-  ];
+
+      hypr_eval() { hyprctl --instance 0 eval "$1"; }
+      lock_restore() { hypr_eval "hl.config({ misc = { allow_session_lock_restore = $1 } })"; }
+
+      WAYLAND_DISPLAY=$(hyprctl instances -j | ${lib.getExe pkgs.jq} -er '.[0].wl_socket')
+      export WAYLAND_DISPLAY
+
+      # Fails, ending the script, unless the session is locked with no client.
+      hypr_eval 'hl.clear_crashed_lockscreen()'
+
+      trap 'lock_restore false' EXIT
+      lock_restore true
+
+      nohup ${lib.getExe config.programs.hyprlock.package} >/dev/null 2>&1 &
+      pid=$!
+
+      # The restore option is checked when hyprlock requests the lock, so wait
+      # for that before disabling it again.
+      for _ in $(seq 1 50); do
+        kill -0 "$pid" 2>/dev/null || break
+        [ "$(hyprctl --instance 0 locked)" = true ] && exit 0
+        sleep 0.1
+      done
+
+      echo "recover-hyprland: hyprlock did not lock, the session is UNLOCKED" >&2
+      exit 1
+    '');
   services.swaync.enable = true;
 
   services.wpaperd = {
