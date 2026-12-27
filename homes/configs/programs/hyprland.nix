@@ -31,6 +31,24 @@
   # sure hyprlock is running, launch it in its own scope if not" (see
   # `hyprlockLaunch` in session-lock.nix for why "its own scope" matters).
   lockCmd = lib.getExe lockScripts.hyprlockLaunch;
+
+  # Shared by wpaperd and hyprpaper below.
+  wallpapers = "${inputs.nixfigs-wallpapers}/wallpapers";
+  portraitWallpapers = "${wallpapers}/portrait/";
+  # Until there are portrait wallpapers, every output uses the whole set.
+  hasPortrait = builtins.pathExists portraitWallpapers;
+  defaultWallpapers =
+    if hasPortrait
+    then "${wallpapers}/landscape/"
+    else "${wallpapers}/";
+  # Outputs that any kanshi profile rotates to portrait. Both daemons match on
+  # the output description, same as kanshi's `criteria`.
+  portraitOutputs = lib.optionals hasPortrait (lib.pipe config.services.kanshi.settings [
+    (lib.concatMap (s: s.profile.outputs or []))
+    (lib.filter (o: lib.elem (o.transform or null) ["90" "270" "flipped-90" "flipped-270"]))
+    (map (o: o.criteria))
+    lib.unique
+  ]);
 in {
   imports = with inputs; [
     hyprland.homeManagerModules.default
@@ -613,19 +631,7 @@ in {
   ];
   services.swaync.enable = true;
 
-  services.wpaperd = let
-    wallpapers = "${inputs.nixfigs-wallpapers}/wallpapers";
-    # Until there are portrait wallpapers, every output uses the whole set.
-    hasPortrait = builtins.pathExists "${wallpapers}/portrait";
-    # Outputs that any kanshi profile rotates to portrait. wpaperd matches
-    # sections on the output description, same as kanshi's `criteria`.
-    portraitOutputs = lib.pipe config.services.kanshi.settings [
-      (lib.concatMap (s: s.profile.outputs or []))
-      (lib.filter (o: lib.elem (o.transform or null) ["90" "270" "flipped-90" "flipped-270"]))
-      (map (o: o.criteria))
-      lib.unique
-    ];
-  in {
+  services.wpaperd = {
     enable = true;
     settings =
       {
@@ -633,13 +639,9 @@ in {
           duration = "15m";
           sorting = "random";
         };
-        any.path =
-          if hasPortrait
-          then "${wallpapers}/landscape/"
-          else "${wallpapers}/";
+        any.path = defaultWallpapers;
       }
-      // lib.optionalAttrs hasPortrait
-      (lib.genAttrs portraitOutputs (_: {path = "${wallpapers}/portrait/";}));
+      // lib.genAttrs portraitOutputs (_: {path = portraitWallpapers;});
   };
 
   services.hyprpaper = {
@@ -647,12 +649,16 @@ in {
     package = pkgs.hyprpaper;
     settings = {
       splash = false;
-      wallpaper = [
-        {
-          monitor = "";
-          path = "${inputs.nixfigs-wallpapers}/wallpapers/";
-        }
-      ];
+      wallpaper = let
+        mkWallpaper = monitor: path: {
+          inherit monitor path;
+          timeout = 15 * 60;
+          order = "random-shuffle";
+          recursive = true;
+        };
+      in
+        [(mkWallpaper "*" defaultWallpapers)]
+        ++ map (o: mkWallpaper "desc:${o}" portraitWallpapers) portraitOutputs;
     };
   };
 
