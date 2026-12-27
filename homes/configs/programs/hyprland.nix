@@ -41,14 +41,21 @@
     if hasPortrait
     then "${wallpapers}/landscape/"
     else "${wallpapers}/";
-  # Outputs that any kanshi profile rotates to portrait. Both daemons match on
-  # the output description, same as kanshi's `criteria`.
-  portraitOutputs = lib.optionals hasPortrait (lib.pipe config.services.kanshi.settings [
-    (lib.concatMap (s: s.profile.outputs or []))
-    (lib.filter (o: lib.elem (o.transform or null) ["90" "270" "flipped-90" "flipped-270"]))
-    (map (o: o.criteria))
-    lib.unique
-  ]);
+  # Outputs named in the kanshi profiles, by orientation. Rotated in any profile
+  # counts as portrait. kanshi's "Unknown" stands for a missing serial, which
+  # isn't part of the description that wpaperd and hyprpaper match on.
+  kanshiOutputs = lib.concatMap (s: s.profile.outputs or []) config.services.kanshi.settings;
+  isRotated = o: lib.elem (o.transform or null) ["90" "270" "flipped-90" "flipped-270"];
+  outputNames = outputs: lib.unique (map (o: lib.removeSuffix " Unknown" o.criteria) outputs);
+  rotatedOutputs = outputNames (lib.filter isRotated kanshiOutputs);
+  portraitOutputs = lib.optionals hasPortrait rotatedOutputs;
+  landscapeOutputs = lib.subtractLists rotatedOutputs (outputNames kanshiOutputs);
+  # A trailing `*` in kanshi is a regex for wpaperd, and a prefix for hyprpaper.
+  wpaperdOutput = o:
+    if lib.hasSuffix "*" o
+    then "re:^${lib.escapeRegex (lib.removeSuffix "*" o)}"
+    else o;
+  hyprpaperOutput = o: "desc:${lib.removeSuffix "*" o}";
 in {
   imports = with inputs; [
     hyprland.homeManagerModules.default
@@ -667,9 +674,11 @@ in {
           duration = "15m";
           sorting = "random";
         };
+        # Outputs that kanshi doesn't know about.
         any.path = defaultWallpapers;
       }
-      // lib.genAttrs portraitOutputs (_: {path = portraitWallpapers;});
+      // lib.genAttrs (map wpaperdOutput landscapeOutputs) (_: {path = defaultWallpapers;})
+      // lib.genAttrs (map wpaperdOutput portraitOutputs) (_: {path = portraitWallpapers;});
   };
 
   services.hyprpaper = {
@@ -686,7 +695,8 @@ in {
         };
       in
         [(mkWallpaper "*" defaultWallpapers)]
-        ++ map (o: mkWallpaper "desc:${o}" portraitWallpapers) portraitOutputs;
+        ++ map (o: mkWallpaper (hyprpaperOutput o) defaultWallpapers) landscapeOutputs
+        ++ map (o: mkWallpaper (hyprpaperOutput o) portraitWallpapers) portraitOutputs;
     };
   };
 
