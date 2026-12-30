@@ -159,12 +159,6 @@
       url = "github:1Password/shell-plugins";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    shypkgs-private = {
-      url = "github:shymega/shypkgs-private";
-      inputs.nixfigs-helpers.follows = "nixfigs-helpers";
-      inputs.nixfigs-pkgs.follows = "nixfigs-pkgs";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     shypkgs-public = {
       url = "github:shymega/shypkgs-public";
       inputs.nixfigs-pkgs.follows = "nixfigs-pkgs";

@@ -5845,7 +5845,6 @@
         ],
         "plasma-manager": "plasma-manager",
         "shyemacs-cfg": "shyemacs-cfg",
-        "shypkgs-private": "shypkgs-private",
         "shypkgs-public": "shypkgs-public_2",
         "snappy-switcher": "snappy-switcher",
         "split-monitor-workspaces": "split-monitor-workspaces",
@@ -5997,32 +5996,6 @@
       "original": {
         "owner": "shymega",
         "repo": "nixfigs-emacs.el",
-        "type": "github"
-      }
-    },
-    "shypkgs-private": {
-      "inputs": {
-        "nixfigs-helpers": [
-          "nixfigs-helpers"
-        ],
-        "nixfigs-pkgs": [
-          "nixfigs-pkgs"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798657426,
-        "narHash": "sha256-TTqW0SmVGWjZ+WTBwR9WzwPFg3ciGhI+Zpp46Gh8rws=",
-        "owner": "shymega",
-        "repo": "shypkgs-private",
-        "rev": "0e4a8441230e4d84e18b30e8ff3a46a83ee0438d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "shymega",
-        "repo": "shypkgs-private",
         "type": "github"
       }
     },

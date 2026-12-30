@@ -99,6 +99,7 @@ in {
         audio-chooser
         aws-lambda-rie
         b4
+        backup-home
         bat
         bc
         bitwarden-desktop
@@ -198,6 +199,7 @@ in {
         sbcl
         scrcpy
         senpai
+        shymega-scripts
         socks-proxy
         split-appended-dtb
         sshfs
@@ -205,6 +207,7 @@ in {
         step-cli
         swaks
         sway-launcher-desktop
+        sync-to
         systemd-email
         taskwarrior-tui
         tea
@@ -244,9 +247,6 @@ in {
         # Not rename, which would replace the one from util-linux.
         (writeShellScriptBin "perl-rename" ''exec ${lib.getExe rename} "$@"'')
         inputs.agenix.packages.${hostPlatform}.default
-        inputs.shypkgs-private.packages.${hostPlatform}.backup-home
-        inputs.shypkgs-private.packages.${hostPlatform}.scripts
-        inputs.shypkgs-private.packages.${hostPlatform}.sync-to
         inputs.snappy-switcher.packages.${hostPlatform}.default
       ]
       ++ (
