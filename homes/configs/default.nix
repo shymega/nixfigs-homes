@@ -95,6 +95,7 @@ in {
         alsa-utils
         android-tools
         ansi-sh
+        atuin-resync
         audio-chooser
         b4
         bat
@@ -118,6 +119,7 @@ in {
         exiftool
         eza
         firefox
+        fix-mail-dates
         flatpak-xdg-utils
         fuse
         fzf
@@ -138,11 +140,14 @@ in {
         inwee
         ispell
         jq
+        kanshi-wl-mirror
         leafnode1
         libnotify
         lynx
+        map-to-output
         matrix-sso-helper
         merge-dependabot
+        misc-scripts
         mkcert
         mpc
         mprisence
@@ -180,6 +185,7 @@ in {
         reuse
         rkvm
         rofi
+        rofi-dmenu
         rot8
         ruff
         rustup
