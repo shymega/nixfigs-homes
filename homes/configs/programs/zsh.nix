@@ -98,6 +98,15 @@ in {
       # After Atuin's integration, which defines the widget.
       (lib.mkOrder 1050 ''
         bindkey '^P' atuin-up-search
+
+        # Up always opens Atuin. Its own widget leaves multi-line prompts to
+        # Zsh; Ctrl-P still does that, to move between lines.
+        _atuin_up_always() {
+          _atuin_search --shell-up-key-binding
+        }
+        zle -N atuin-up-always _atuin_up_always
+        bindkey '^[[A' atuin-up-always
+        bindkey '^[OA' atuin-up-always
       '')
     ];
   };
