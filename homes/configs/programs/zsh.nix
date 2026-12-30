@@ -74,30 +74,16 @@ in {
     # /etc/zprofile can reset $PATH in login shells, so apply it again.
     profileExtra = pathInit;
 
-    history = {
-      path = "${config.home.homeDirectory}/.zsh_history";
-      size = 90000;
-      expireDuplicatesFirst = true;
-      extended = true;
-      findNoDups = true;
-      ignoreAllDups = true;
-      saveNoDups = true;
-    };
+    # Atuin is the only persistent history; see `unset HISTFILE` below.
+    history.share = false;
     setOptions = [
       "AUTO_PUSHD"
-      "HIST_REDUCE_BLANKS"
       "HIST_VERIFY"
       "INTERACTIVE_COMMENTS"
       "PUSHD_IGNORE_DUPS"
     ];
 
     syntaxHighlighting.enable = true;
-    # Bound after Atuin's integration, so these win the arrow keys.
-    historySubstringSearch = {
-      enable = true;
-      searchUpKey = ["^[[A" "^[OA" "^P"];
-      searchDownKey = ["^[[B" "^[OB" "^N"];
-    };
 
     shellAliases = {
       adbi = "adb shell input text";
@@ -184,6 +170,9 @@ in {
       '')
 
       ''
+        # Leave history to Atuin: Zsh only keeps the current session in memory.
+        unset HISTFILE
+
         eval "$(${getExe pkgs.starship} init zsh)"
         eval "$(${getExe pkgs.zoxide} init zsh)"
 
@@ -214,6 +203,11 @@ in {
           fi
         }
       ''
+
+      # After Atuin's integration, which defines the widget.
+      (lib.mkOrder 1050 ''
+        bindkey '^P' atuin-up-search
+      '')
     ];
   };
 }
