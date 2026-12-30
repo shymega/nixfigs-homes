@@ -219,6 +219,12 @@ in {
     };
 
     initContent = lib.mkMerge [
+      # Coding agents source this file from non-interactive shells. Without
+      # this they'd get `cat`, `cd` and `ls` aliased to something else.
+      (lib.mkOrder 100 ''
+        [[ -o interactive ]] || return 0
+      '')
+
       # Before compinit.
       (lib.mkOrder 550 ''
         fpath+=(~/.zfunc(N))
@@ -303,16 +309,10 @@ in {
           tmux new-session -n "$1" -s "$1" -d ''${2:+"$2"}
         }
 
-        # gh is deliberately excluded from the 1Password shell plugins because
-        # op's biometric unlock only caches per long-lived interactive shell.
-        # Non-interactive callers get a fresh shell per command and would be
-        # prompted every time, so route them to the standalone gh.
+        # Kept out of the 1Password shell plugins, which would also wrap it in
+        # shells that can't answer the unlock prompt.
         gh() {
-          if [[ -o interactive ]]; then
-            op plugin run -- gh "$@"
-          else
-            command gh "$@"
-          fi
+          op plugin run -- gh "$@"
         }
       ''
 
