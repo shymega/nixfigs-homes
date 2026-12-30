@@ -10,7 +10,7 @@
   pkgs,
   ...
 }: let
-  inherit (lib) getExe getExe';
+  inherit (lib) getExe;
   colors = config.lib.stylix.colors.withHashtag;
 
   # Sends a notification when a command that ran for 30 seconds or more ends.
@@ -164,12 +164,12 @@ in {
   };
 
   programs = {
-    # Only shows what needs attention: where you are, unsaved Git work, the
-    # active task, and anything slow or failed.
+    # Only shows what needs attention: where you are, unsaved Git work,
+    # and anything slow or failed.
     starship = {
       enable = true;
       settings = {
-        format = "$hostname$directory$git_branch$git_state$git_status$nix_shell\${custom.task}$line_break$jobs$character";
+        format = "$hostname$directory$git_branch$git_state$git_status$nix_shell$line_break$jobs$character";
         right_format = "$status$cmd_duration$time";
 
         character = {
@@ -180,14 +180,6 @@ in {
           min_time = 2000;
           format = "[took $duration]($style) ";
           style = colors.base0A;
-        };
-        custom.task = {
-          description = "Active Taskwarrior task";
-          command = "${getExe' pkgs.taskwarrior2 "task"} rc.verbose=nothing rc.gc=off rc.hooks=off rc.confirmation=off +ACTIVE _unique description </dev/null | head -n1 | cut -c1-50";
-          when = true;
-          shell = [(getExe pkgs.bash) "--noprofile" "--norc"];
-          format = "([▶ $output]($style) )";
-          style = "bold ${colors.base09}";
         };
         directory = {
           format = "[$path]($style)[$read_only]($read_only_style) ";
