@@ -57,6 +57,7 @@ in {
     ./programs/agent-sandbox.nix
     ./programs/alacritty.nix
     ./programs/antigravity-cli.nix
+    ./programs/atuin-agents.nix
     ./programs/claude-code.nix
     ./programs/hyprland.nix
     ./programs/opencode.nix
