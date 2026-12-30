@@ -86,14 +86,18 @@ in {
       // config.systemd.user.sessionVariables;
     packages = with pkgs;
       [
+        act
         age
         alejandra
         alsa-utils
         android-tools
+        ansi-sh
         b4
         bat
         bc
+        bitwarden-desktop
         brightnessctl
+        chathistorysync
         cloudflared
         clustergit
         cmc
@@ -103,7 +107,9 @@ in {
         dex
         difftastic
         distrobox
+        dockcross
         dosbox
+        dwr
         elf2uf2-rs
         exiftool
         eza
@@ -118,6 +124,7 @@ in {
         google-chrome
         gthumb
         halloy
+        host-spawn
         httpie
         hub
         hut
@@ -130,17 +137,20 @@ in {
         leafnode1
         libnotify
         lynx
+        matrix-sso-helper
         mkcert
         mpc
         mprisence
         mpv
         mupdf
+        mutt-oauth2
         nb
         ncmpcpp
         neomutt
         networkmanagerapplet
         nh
         nix-prefetch
+        nix-search-fzf
         nixfmt
         nixpkgs-review
         nodejs
@@ -159,6 +169,7 @@ in {
         python3Packages.virtualenv
         python3Packages.virtualenvwrapper
         q
+        rail
         ranger
         rclone
         restic
@@ -171,10 +182,12 @@ in {
         sbcl
         scrcpy
         senpai
+        split-appended-dtb
         sshfs
         statix
         step-cli
         swaks
+        sway-launcher-desktop
         taskwarrior-tui
         tea
         timewarrior
