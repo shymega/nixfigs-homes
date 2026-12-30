@@ -62,6 +62,7 @@ in {
     ./programs/hyprland.nix
     ./programs/opencode.nix
     ./programs/pi-coding-agent.nix
+    ./programs/shell-common.nix
     ./programs/sway.nix
     ./programs/wezterm.nix
     ./programs/zsh.nix

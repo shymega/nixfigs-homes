@@ -7,144 +7,13 @@
   pkgs,
   ...
 }: let
-  inherit (lib) getExe getExe';
   colors = config.lib.stylix.colors.withHashtag;
-
-  # Only shows what needs attention: where you are, unsaved Git work, the
-  # active task, and anything slow or failed.
-  starshipConfig = (pkgs.formats.toml {}).generate "starship-zsh.toml" {
-    format = "$hostname$directory$git_branch$git_state$git_status$nix_shell\${custom.task}$line_break$jobs$character";
-    right_format = "$status$cmd_duration$time";
-
-    character = {
-      success_symbol = "[❯](bold ${colors.base0C})";
-      error_symbol = "[✗](bold ${colors.base08})";
-    };
-    cmd_duration = {
-      min_time = 2000;
-      format = "[took $duration]($style) ";
-      style = colors.base0A;
-    };
-    custom.task = {
-      description = "Active Taskwarrior task";
-      command = "${getExe' pkgs.taskwarrior2 "task"} rc.verbose=nothing rc.gc=off rc.hooks=off rc.confirmation=off +ACTIVE _unique description </dev/null | head -n1 | cut -c1-50";
-      when = true;
-      shell = [(getExe pkgs.bash) "--noprofile" "--norc"];
-      format = "([▶ $output]($style) )";
-      style = "bold ${colors.base09}";
-    };
-    directory = {
-      format = "[$path]($style)[$read_only]($read_only_style) ";
-      read_only = " (read-only)";
-      style = "bold ${colors.base0D}";
-    };
-    git_branch = {
-      format = "[$branch]($style) ";
-      style = colors.base0E;
-    };
-    git_status = {
-      format = "([$all_status$ahead_behind]($style))";
-      style = colors.base0A;
-      ahead = "↑\${count} ";
-      behind = "↓\${count} ";
-      conflicted = "conflicts:\${count} ";
-      deleted = "deleted:\${count} ";
-      diverged = "↑\${ahead_count}↓\${behind_count} ";
-      modified = "changed:\${count} ";
-      renamed = "renamed:\${count} ";
-      staged = "staged:\${count} ";
-      stashed = "stashed:\${count} ";
-      untracked = "new:\${count} ";
-    };
-    hostname.format = "[$hostname]($style) ";
-    nix_shell = {
-      format = "[nix]($style) ";
-      style = colors.base0C;
-    };
-    status = {
-      disabled = false;
-      format = "[exit $status]($style) ";
-      style = colors.base08;
-    };
-    time = {
-      disabled = false;
-      format = "[$time]($style)";
-      style = colors.base04;
-      time_format = "%H:%M";
-    };
-  };
-
-  # Highest priority first; `(N)` drops directories that don't exist.
-  pathInit = ''
-    typeset -U path
-    path=(
-      ~/.wasmtime/bin(N)
-      ~/.dotnet/tools(N)
-      ~/.fly/bin(N)
-      ~/.local/share/flatpak/exports/bin(N)
-      ~/.config/emacs/bin(N)
-      ~/.cargo/bin(N)
-      ~/go/bin(N)
-      ~/.npm-packages/bin(N)
-      ~/.mix(N)
-      /usr/local/bin(N)
-      ~/.local/bin(N)
-      ~/.bin(N)
-      $path
-    )
-  '';
 in {
   programs.zsh = {
     enable = false;
     dotDir = config.home.homeDirectory;
     defaultKeymap = "emacs";
     autocd = true;
-
-    sessionVariables = {
-      EDITOR = "nvim";
-      GIT_EDITOR = "nvim";
-      SUDO_EDITOR = "nvim";
-      VISUAL = "nvim";
-
-      CARGO_HOME = "$HOME/.cargo";
-      GOBIN = "$HOME/go/bin";
-      GOPATH = "$HOME/go";
-      MATES_DIR = "$HOME/.contacts/personal/contacts/";
-      NPM_PACKAGES = "$HOME/.npm-packages";
-      WASMTIME_HOME = "$HOME/.wasmtime";
-
-      QT_WAYLAND_FORCE_DPI = "physical";
-      WLR_NO_HARDWARE_CURSORS = 1;
-
-      FZF_DEFAULT_OPTS = lib.concatStringsSep " " [
-        "--height=40% --layout=reverse --border=rounded --info=inline"
-        "--color=bg+:${colors.base01},fg:${colors.base05},fg+:${colors.base05},border:${colors.base03}"
-        "--color=hl:${colors.base0A},hl+:${colors.base0A},header:${colors.base0D},info:${colors.base04}"
-        "--color=marker:${colors.base0C},pointer:${colors.base0C},prompt:${colors.base0C},spinner:${colors.base0C}"
-      ];
-
-      XDG_CACHE_HOME = "$HOME/.cache";
-      XDG_CONFIG_HOME = "$HOME/.config";
-      XDG_DATA_HOME = "$HOME/.local/share";
-      XDG_DESKTOP_DIR = "$HOME/Documents/.desktop/\${HOST%%.*}";
-      XDG_DOCUMENTS_DIR = "$HOME/Documents";
-      XDG_DOWNLOAD_DIR = "$HOME/Documents/Downloads/\${HOST%%.*}";
-      XDG_MUSIC_DIR = "$HOME/Multimedia/Music/";
-      XDG_PICTURES_DIR = "$HOME/Multimedia/Pictures";
-      XDG_TEMPLATES_DIR = "$HOME/.Templates";
-      XDG_VIDEOS_DIR = "$HOME/Multimedia/Videos";
-    };
-
-    envExtra = ''
-      ${pathInit}
-      if RUST_SRC_PATH="$(rustc --print sysroot 2>/dev/null)"; then
-        export RUST_SRC_PATH="$RUST_SRC_PATH/lib/rustlib/src/rust/src"
-      else
-        unset RUST_SRC_PATH
-      fi
-    '';
-    # /etc/zprofile can reset $PATH in login shells, so apply it again.
-    profileExtra = pathInit;
 
     # Atuin is the only persistent history; see `unset HISTFILE` below.
     history.share = false;
@@ -161,61 +30,6 @@ in {
     autosuggestion = {
       enable = true;
       highlight = "fg=${colors.base04}";
-    };
-
-    shellAliases = {
-      adbi = "adb shell input text";
-      cat = "bat";
-      cd = "z";
-      cls = "clear";
-      git = "hub";
-      lvi = "vi";
-      lvim = "vim";
-      md = "mkdir -pv";
-      ncmpcpp = "ncmpcpp -q";
-      nvi = "vi";
-      s = "ssh";
-      se = "sudoedit";
-      t = "task";
-      vi = "vim";
-      vim = "nvim";
-
-      ".." = "cd ..";
-      "..." = "cd ../..";
-      "...." = "cd ../../..";
-
-      sc = "sudo systemctl --no-pager";
-      scd = "sc daemon-reload";
-      scu = "systemctl --user --no-pager";
-      scud = "scu daemon-reload";
-
-      g = "git";
-      ga = "git add";
-      gaa = "git add .";
-      gc = "git commit";
-      gca = "git commit --amend";
-      gcm = "git commit -m";
-      gco = "git checkout";
-      gd = "git diff";
-      glo = "git log --oneline";
-      gplo = "git pull origin";
-      gplu = "git pull upstream";
-      gpo = "git push origin";
-      gpod = "gpo develop";
-      gpoma = "gpo master";
-      gpomi = "gpo main";
-      gs = "git status";
-      gst = "gs";
-
-      ta = "tmux attach -t";
-      tl = "tmux list-sessions";
-
-      ls = "eza --icons=auto";
-      l = "ls -l --all --group-directories-first --git";
-      ll = "ls -l --all --all --group-directories-first --git";
-      lt = "ls -T --git-ignore --level=2 --group-directories-first";
-      lT = "ls -T --git-ignore --level=4 --group-directories-first";
-      llt = "ls -lT --git-ignore --level=2 --group-directories-first";
     };
 
     initContent = lib.mkMerge [
@@ -253,9 +67,7 @@ in {
         source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
       '')
 
-      # Before Atuin's integration, which should keep Ctrl-R.
       (lib.mkOrder 900 ''
-        source <(${getExe pkgs.fzf} --zsh)
         source ${pkgs.zsh-completion-sync}/share/zsh-completion-sync/zsh-completion-sync.plugin.zsh
         source ${pkgs.zsh-nix-shell}/share/zsh/plugins/zsh-nix-shell/nix-shell.plugin.zsh
       '')
@@ -264,10 +76,6 @@ in {
         # Leave history to Atuin: Zsh only keeps the current session in memory.
         unset HISTFILE
 
-        export STARSHIP_CONFIG=${starshipConfig}
-        eval "$(${getExe pkgs.starship} init zsh)"
-        eval "$(${getExe pkgs.zoxide} init zsh)"
-
         # Home, End and Delete are unbound by default.
         bindkey '^[[H' beginning-of-line
         bindkey '^[OH' beginning-of-line
@@ -275,45 +83,16 @@ in {
         bindkey '^[OF' end-of-line
         bindkey '^[[3~' delete-char
 
-        # Name each terminal after what it's doing, and send a notification
-        # when a command that ran for 30 seconds or more finishes.
-        zmodload zsh/datetime
+        # Name each terminal after what it's doing.
         autoload -Uz add-zsh-hook
-        _attention_preexec() {
-          _attention_cmd=$1 _attention_start=$EPOCHSECONDS
-          _attention_prog=''${''${(z)2}[1]:t}
+        _title_preexec() {
           print -rn -- $'\e]2;'"''${(V)1[1,60]}"$'\a'
         }
-        _attention_precmd() {
-          local code=$? secs
+        _title_precmd() {
           print -rn -- $'\e]2;'"''${(V)''${(%):-%1~}}"$'\a'
-          [[ -n $_attention_start ]] || return 0
-          (( secs = EPOCHSECONDS - _attention_start ))
-          _attention_start=
-          (( secs >= 30 )) || return 0
-          case $_attention_prog in
-            atuin|bat|btop|claude|emacs*|fg|htop|less|man|ncmpcpp|neomutt|nvim|opencode|ssh|sudoedit|tmux|watch|zellij) return 0 ;;
-          esac
-          local result="Finished"
-          (( code )) && result="Failed ($code)"
-          ${getExe pkgs.libnotify} -a zsh -- "$result after $(( secs / 60 ))m $(( secs % 60 ))s" "''${_attention_cmd[1,80]}" &>/dev/null &!
         }
-        add-zsh-hook preexec _attention_preexec
-        add-zsh-hook precmd _attention_precmd
-
-        ts() {
-          tmux new-session -n "$1" -s "$1" ''${2:+"$2"}
-        }
-
-        tsd() {
-          tmux new-session -n "$1" -s "$1" -d ''${2:+"$2"}
-        }
-
-        # Kept out of the 1Password shell plugins, which would also wrap it in
-        # shells that can't answer the unlock prompt.
-        gh() {
-          op plugin run -- gh "$@"
-        }
+        add-zsh-hook preexec _title_preexec
+        add-zsh-hook precmd _title_precmd
       ''
 
       # After Atuin's integration, which defines the widget.
