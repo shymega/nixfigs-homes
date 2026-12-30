@@ -58,6 +58,7 @@ in {
     ./programs/alacritty.nix
     ./programs/antigravity-cli.nix
     ./programs/atuin-agents.nix
+    ./programs/carapace.nix
     ./programs/claude-code.nix
     ./programs/hyprland.nix
     ./programs/opencode.nix
