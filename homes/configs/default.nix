@@ -97,10 +97,12 @@ in {
         ansi-sh
         atuin-resync
         audio-chooser
+        aws-lambda-rie
         b4
         bat
         bc
         bitwarden-desktop
+        bluebuild
         brightnessctl
         chathistorysync
         cloudflared
@@ -123,16 +125,19 @@ in {
         flatpak-xdg-utils
         fuse
         fzf
+        get_iplayer
         gh
         glab
         gnumake
         go
         google-chrome
+        grype
         gthumb
         halloy
         host-spawn
         httpie
         hub
+        hugo
         hut
         imagemagick
         imapsync
@@ -162,6 +167,7 @@ in {
         nix-search-fzf
         nixfmt
         nixpkgs-review
+        nm-scripts
         nodejs
         notmuch
         p7zip
@@ -192,6 +198,7 @@ in {
         sbcl
         scrcpy
         senpai
+        socks-proxy
         split-appended-dtb
         sshfs
         statix
@@ -234,6 +241,8 @@ in {
           emacs = pkgs.emacs-pgtk;
           experimentalFetchTree = true;
         })
+        # Not rename, which would replace the one from util-linux.
+        (writeShellScriptBin "perl-rename" ''exec ${lib.getExe rename} "$@"'')
         inputs.agenix.packages.${hostPlatform}.default
         inputs.shypkgs-private.packages.${hostPlatform}.backup-home
         inputs.shypkgs-private.packages.${hostPlatform}.scripts
