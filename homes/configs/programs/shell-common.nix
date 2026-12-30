@@ -247,10 +247,21 @@ in {
 
     zsh.initContent = lib.mkMerge [posixFunctions (lib.mkOrder 1500 posixNotify)];
 
-    bash.initExtra = lib.mkMerge [posixFunctions (lib.mkOrder 1500 posixNotify)];
+    bash.initExtra = lib.mkMerge [
+      posixFunctions
+      ''
+        # Leave history to Atuin: Bash only keeps the current session in memory.
+        unset HISTFILE
+      ''
+      (lib.mkOrder 1500 posixNotify)
+    ];
 
     fish = {
-      interactiveShellInit = "set -g __done_min_cmd_duration 30000";
+      interactiveShellInit = ''
+        set -g __done_min_cmd_duration 30000
+        # Leave history to Atuin: Fish only keeps the current session in memory.
+        set -g fish_history ""
+      '';
       functions = {
         gh = {
           wraps = "gh";
