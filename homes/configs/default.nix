@@ -132,6 +132,7 @@ in {
         gnumake
         go
         google-chrome
+        grc
         grype
         gthumb
         halloy
