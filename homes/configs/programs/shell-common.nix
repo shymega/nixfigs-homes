@@ -55,6 +55,12 @@
     }
   '';
 
+  # Restarts the shell inside Atuin's proxy. `atuin init` does this too, but
+  # only after everything before it has run, which then runs again.
+  ptyProxy = shell: ''
+    eval "$(${getExe config.programs.atuin.package} pty-proxy init ${shell})"
+  '';
+
   # Bash gets these hook arrays from bash-preexec, which Atuin loads first.
   posixNotify = ''
     _notify_preexec() {
@@ -257,12 +263,14 @@ in {
     };
 
     zsh.initContent = lib.mkMerge [
+      (lib.mkOrder 110 (ptyProxy "zsh"))
       posixFunctions
       "compdef s=ssh"
       (lib.mkOrder 1500 posixNotify)
     ];
 
     bash.initExtra = lib.mkMerge [
+      (lib.mkOrder 110 (ptyProxy "bash"))
       posixFunctions
       ''
         # Leave history to Atuin: Bash only keeps the current session in memory.
