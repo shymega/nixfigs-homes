@@ -112,6 +112,7 @@ in {
         distrobox
         dockcross
         dosbox
+        dwr
         elf2uf2-rs
         exiftool
         eza
@@ -140,6 +141,7 @@ in {
         libnotify
         lynx
         matrix-sso-helper
+        merge-dependabot
         mkcert
         mpc
         mprisence
