@@ -52,9 +52,6 @@ in {
         zstyle ':completion:*' matcher-list ''' 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' '+l:|?=** r:|?=**'
         zstyle ':completion:*' rehash true
         zstyle ':completion:*:hosts' known-hosts-files ~/.ssh/data/known_hosts
-        zstyle ':completion:*:(scp|ssh|rsync):*' tag-order ' hosts:-ipaddr:ip\ address hosts:-host:host files'
-        zstyle ':completion:*:(ssh|scp|rsync):*:hosts-host' ignored-patterns '*(.|:)*' loopback ip6-loopback localhost ip6-localhost broadcasthost
-        zstyle ':completion:*:(ssh|scp|rsync):*:hosts-ipaddr' ignored-patterns '^(<->.<->.<->.<->|(|::)([[:xdigit:].]##:(#c,2))##(|%*))' '127.0.0.<->' '255.255.255.255' '::1' 'fe80::*'
         zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
         zstyle ':completion:*:kill:*' command 'ps -u $USER -o pid,%cpu,tty,cputime,cmd'
       '')
@@ -65,6 +62,14 @@ in {
         zstyle ':fzf-tab:*' switch-group '<' '>'
         zstyle ':fzf-tab:complete:(cd|z|__zoxide_z):*' fzf-preview 'eza -1 --icons=always --color=always $realpath'
         source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+
+        # Zsh's own version only reads the SSH config if nothing in /etc/hosts
+        # matches, and offers each HostName next to its Host.
+        _ssh_hosts() {
+          local expl
+          local -a config_hosts=(''${(f)"$(awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }' ~/.ssh/config 2>/dev/null)"})
+          _wanted hosts expl 'SSH host' compadd -M 'm:{a-zA-Z}={A-Za-z} r:|=*' "$@" -a config_hosts
+        }
       '')
 
       (lib.mkOrder 900 ''
