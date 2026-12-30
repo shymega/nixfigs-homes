@@ -445,10 +445,11 @@ in {
         enter_accept = false;
         inline_height = 0;
         key_path = config.age.secrets.atuin_key.path;
+        prefers_reduced_motion = true;
         secrets_filter = true;
         search_mode = "fuzzy";
         show_preview = true;
-        style = "auto";
+        style = "compact";
         sync_address = "https://api.atuin.sh";
         sync_frequency = 0;
         update_check = false;
