@@ -61,6 +61,14 @@
     eval "$(${getExe config.programs.atuin.package} pty-proxy init ${shell})"
   '';
 
+  # Only for interactive shells, as running `rustc` slows down every script.
+  posixRust = ''
+    if [[ -z $RUST_SRC_PATH ]] && _sysroot=$(rustc --print sysroot 2>/dev/null); then
+      export RUST_SRC_PATH=$_sysroot/lib/rustlib/src/rust/src
+    fi
+    unset _sysroot
+  '';
+
   # Bash gets these hook arrays from bash-preexec, which Atuin loads first.
   posixNotify = ''
     _notify_preexec() {
@@ -117,13 +125,6 @@ in {
       XDG_TEMPLATES_DIR = "$HOME/.Templates";
       XDG_VIDEOS_DIR = "$HOME/Multimedia/Videos";
     };
-    sessionVariablesExtra = ''
-      if RUST_SRC_PATH="$(rustc --print sysroot 2>/dev/null)"; then
-        export RUST_SRC_PATH="$RUST_SRC_PATH/lib/rustlib/src/rust/src"
-      else
-        unset RUST_SRC_PATH
-      fi
-    '';
 
     shellAliases = {
       adbi = "adb shell input text";
@@ -265,6 +266,7 @@ in {
     zsh.initContent = lib.mkMerge [
       (lib.mkOrder 110 (ptyProxy "zsh"))
       posixFunctions
+      posixRust
       "compdef s=ssh"
       (lib.mkOrder 1500 posixNotify)
     ];
@@ -272,6 +274,7 @@ in {
     bash.initExtra = lib.mkMerge [
       (lib.mkOrder 110 (ptyProxy "bash"))
       posixFunctions
+      posixRust
       ''
         # Leave history to Atuin: Bash only keeps the current session in memory.
         unset HISTFILE
@@ -284,6 +287,10 @@ in {
         set -g __done_min_cmd_duration 30000
         # Leave history to Atuin: Fish only keeps the current session in memory.
         set -g fish_history ""
+        # Only for interactive shells, as running `rustc` slows down every script.
+        if not set -q RUST_SRC_PATH; and set -l sysroot (rustc --print sysroot 2>/dev/null)
+          set -gx RUST_SRC_PATH $sysroot/lib/rustlib/src/rust/src
+        end
       '';
       functions = {
         gh = {
