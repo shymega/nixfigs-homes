@@ -31,12 +31,12 @@
   sshPicker = "${getExe pkgs.sshs} --config ~/.ssh/config --sort-fancy --exit";
 
   posixFunctions = ''
-    # `s` alone opens the host picker; with arguments it's plain `ssh`.
-    s() {
+    # `ssh` alone opens the host picker.
+    ssh() {
       if [ $# -eq 0 ]; then
         ${sshPicker}
       else
-        ssh "$@"
+        command ssh "$@"
       fi
     }
 
@@ -136,6 +136,7 @@ in {
       md = "mkdir -pv";
       ncmpcpp = "ncmpcpp -q";
       nvi = "vi";
+      s = "ssh";
       se = "sudoedit";
       t = "task";
       vi = "vim";
@@ -267,7 +268,6 @@ in {
       (lib.mkOrder 110 (ptyProxy "zsh"))
       posixFunctions
       posixRust
-      "compdef s=ssh"
       (lib.mkOrder 1500 posixNotify)
     ];
 
@@ -309,16 +309,13 @@ in {
             end
           '';
         };
-        s = {
-          wraps = "ssh";
-          body = ''
-            if test (count $argv) -eq 0
-              ${sshPicker}
-            else
-              ssh $argv
-            end
-          '';
-        };
+        ssh = ''
+          if test (count $argv) -eq 0
+            ${sshPicker}
+          else
+            command ssh $argv
+          end
+        '';
         ts = "tmux new-session -n $argv[1] -s $argv[1] $argv[2..]";
         tsd = "tmux new-session -n $argv[1] -s $argv[1] -d $argv[2..]";
       };
