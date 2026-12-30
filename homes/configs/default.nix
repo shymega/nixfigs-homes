@@ -93,6 +93,7 @@ in {
         alsa-utils
         android-tools
         ansi-sh
+        audio-chooser
         b4
         bat
         bc
@@ -110,7 +111,6 @@ in {
         distrobox
         dockcross
         dosbox
-        dwr
         elf2uf2-rs
         exiftool
         eza
@@ -144,7 +144,6 @@ in {
         mprisence
         mpv
         mupdf
-        mutt-oauth2
         nb
         ncmpcpp
         neomutt
@@ -189,6 +188,7 @@ in {
         step-cli
         swaks
         sway-launcher-desktop
+        systemd-email
         taskwarrior-tui
         tea
         timewarrior
