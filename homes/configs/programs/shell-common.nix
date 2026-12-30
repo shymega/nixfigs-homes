@@ -247,6 +247,8 @@ in {
       ];
       # Stylix dims every unselected line.
       colors.fg = lib.mkForce colors.base05;
+      # Leave Ctrl-R to Atuin.
+      historyWidget.command = "";
     };
 
     zsh.initContent = lib.mkMerge [posixFunctions (lib.mkOrder 1500 posixNotify)];
