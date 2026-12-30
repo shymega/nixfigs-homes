@@ -239,8 +239,10 @@ in {
       ];
       # Stylix dims every unselected line.
       colors.fg = lib.mkForce colors.base05;
-      # Leave Ctrl-R to Atuin.
-      historyWidget.command = "";
+      # Only the binary and its theme; no key bindings or `**` completion.
+      enableBashIntegration = false;
+      enableFishIntegration = false;
+      enableZshIntegration = false;
     };
 
     zsh.initContent = lib.mkMerge [posixFunctions (lib.mkOrder 1500 posixNotify)];
