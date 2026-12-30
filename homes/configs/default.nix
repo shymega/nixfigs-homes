@@ -230,6 +230,7 @@ in {
         })
         inputs.agenix.packages.${hostPlatform}.default
         inputs.shypkgs-private.packages.${hostPlatform}.backup-home
+        inputs.shypkgs-private.packages.${hostPlatform}.scripts
         inputs.shypkgs-private.packages.${hostPlatform}.sync-to
         inputs.snappy-switcher.packages.${hostPlatform}.default
       ]
