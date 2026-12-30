@@ -203,6 +203,7 @@ in {
         socks-proxy
         split-appended-dtb
         sshfs
+        sshs
         statix
         step-cli
         swaks

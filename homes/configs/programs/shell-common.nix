@@ -20,14 +20,26 @@
     (( secs >= 30 )) || exit 0
     prog=''${cmd%% *}
     case ''${prog##*/} in
-      agy|atuin|bat|btop|cat|claude|emacs*|fg|htop|less|lvi|lvim|man|ncmpcpp|neomutt|nvi|nvim|opencode|pi|s|se|ssh|sudoedit|ta|tmux|ts|vi|vim|watch|zellij) exit 0 ;;
+      agy|atuin|bat|btop|cat|claude|emacs*|fg|htop|less|lvi|lvim|man|ncmpcpp|neomutt|nvi|nvim|opencode|pi|s|se|ssh|sshs|sudoedit|ta|tmux|ts|vi|vim|watch|zellij) exit 0 ;;
     esac
     result=Finished
     (( code )) && result="Failed ($code)"
     ${getExe pkgs.libnotify} -a "Shell" -- "$result after $(( secs / 60 ))m $(( secs % 60 ))s" "''${cmd:0:80}" &>/dev/null &
   '';
 
+  # Picks a host from the SSH config, then leaves once the session ends.
+  sshPicker = "${getExe pkgs.sshs} --config ~/.ssh/config --sort-fancy --exit";
+
   posixFunctions = ''
+    # `s` alone opens the host picker; with arguments it's plain `ssh`.
+    s() {
+      if [ $# -eq 0 ]; then
+        ${sshPicker}
+      else
+        ssh "$@"
+      fi
+    }
+
     ts() {
       tmux new-session -n "$1" -s "$1" ''${2:+"$2"}
     }
@@ -117,7 +129,6 @@ in {
       md = "mkdir -pv";
       ncmpcpp = "ncmpcpp -q";
       nvi = "vi";
-      s = "ssh";
       se = "sudoedit";
       t = "task";
       vi = "vim";
@@ -245,7 +256,11 @@ in {
       enableZshIntegration = false;
     };
 
-    zsh.initContent = lib.mkMerge [posixFunctions (lib.mkOrder 1500 posixNotify)];
+    zsh.initContent = lib.mkMerge [
+      posixFunctions
+      "compdef s=ssh"
+      (lib.mkOrder 1500 posixNotify)
+    ];
 
     bash.initExtra = lib.mkMerge [
       posixFunctions
@@ -271,6 +286,16 @@ in {
               op plugin run -- gh $argv
             else
               command gh $argv
+            end
+          '';
+        };
+        s = {
+          wraps = "ssh";
+          body = ''
+            if test (count $argv) -eq 0
+              ${sshPicker}
+            else
+              ssh $argv
             end
           '';
         };
