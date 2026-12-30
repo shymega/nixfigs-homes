@@ -271,6 +271,11 @@ in {
       (lib.mkOrder 1500 posixNotify)
     ];
 
+    # Bash only reads the session variables in login shells by default.
+    bash.bashrcExtra = ''
+      . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
+    '';
+
     bash.initExtra = lib.mkMerge [
       (lib.mkOrder 110 (ptyProxy "bash"))
       posixFunctions
