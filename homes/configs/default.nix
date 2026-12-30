@@ -63,6 +63,7 @@ in {
     ./programs/pi-coding-agent.nix
     ./programs/sway.nix
     ./programs/wezterm.nix
+    ./programs/zsh.nix
     agenix.homeManagerModules.default
     nix-index-database.homeModules.nix-index
     _1password-shell-plugins.hmModules.default
@@ -373,7 +374,6 @@ in {
         wrangler
       ];
     };
-    zsh.enable = false;
     bash.enable = true;
     obs-studio = {
       enable = true;
