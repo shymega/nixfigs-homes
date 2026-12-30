@@ -455,6 +455,8 @@ in {
         sync_frequency = 0;
         update_check = false;
         workspaces = true;
+        # Count `sudo foo` and `, foo` as `foo` in `atuin stats`.
+        stats.common_prefix = ["sudo" ","];
         threads.capture = true;
         sync = {
           records = true;
