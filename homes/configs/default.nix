@@ -447,7 +447,8 @@ in {
         key_path = config.age.secrets.atuin_key.path;
         prefers_reduced_motion = true;
         secrets_filter = true;
-        search_mode = "fuzzy";
+        # Matches and ranks like fzf. Uses `fuzzy` if the daemon isn't running.
+        search_mode = "daemon-fuzzy";
         show_preview = true;
         style = "compact";
         sync_address = "https://api.atuin.sh";
