@@ -10,7 +10,7 @@
   colors = config.lib.stylix.colors.withHashtag;
 in {
   programs.zsh = {
-    enable = false;
+    enable = true;
     dotDir = config.home.homeDirectory;
     defaultKeymap = "emacs";
     autocd = true;
