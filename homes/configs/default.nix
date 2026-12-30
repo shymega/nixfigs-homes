@@ -341,11 +341,14 @@ in {
     };
   };
 
-  xdg.systemDirs.data = [
-    "/usr/share"
-    "/var/lib/flatpak/exports/share"
-    "$HOME/.local/share/flatpak/exports/share"
-  ];
+  xdg = {
+    enable = true;
+    systemDirs.data = [
+      "/usr/share"
+      "/var/lib/flatpak/exports/share"
+      "$HOME/.local/share/flatpak/exports/share"
+    ];
+  };
 
   programs = {
     tmux = {

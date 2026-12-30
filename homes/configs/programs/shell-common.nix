@@ -91,9 +91,6 @@ in {
       QT_WAYLAND_FORCE_DPI = "physical";
       WLR_NO_HARDWARE_CURSORS = 1;
 
-      XDG_CACHE_HOME = "$HOME/.cache";
-      XDG_CONFIG_HOME = "$HOME/.config";
-      XDG_DATA_HOME = "$HOME/.local/share";
       XDG_DESKTOP_DIR = "$HOME/Documents/.desktop/$(hostname -s)";
       XDG_DOCUMENTS_DIR = "$HOME/Documents";
       XDG_DOWNLOAD_DIR = "$HOME/Documents/Downloads/$(hostname -s)";
