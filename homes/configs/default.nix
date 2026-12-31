@@ -38,7 +38,6 @@
     cargo-xbuild
     difftastic
     espflash
-    fclones
     fd
     just
     ldproxy
