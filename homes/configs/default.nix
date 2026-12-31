@@ -323,7 +323,7 @@ in {
       enable = true;
       components = ["secrets"];
     };
-    mpd-discord-rpc.enable = false;
+    mpd-discord-rpc.enable = true;
     mpris-proxy.enable = true;
     mpdris2.enable = true;
     emacs = {
