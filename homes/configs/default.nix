@@ -71,6 +71,7 @@ in {
     nix-index-database.homeModules.nix-index
     _1password-shell-plugins.hmModules.default
     nixfigs-secrets.user
+    nixfigs-secrets.homeModules.email
     shyemacs-cfg.homeModules.emacs
     stylix.homeModules.stylix
   ];
