@@ -356,7 +356,15 @@ in {
           mouse_move_enables_dpms = false;
           vrr = 0;
         };
-        render.direct_scanout = false;
+        render =
+          {
+            direct_scanout = false;
+          }
+          // lib.optionalAttrs isHeimdall {
+            # Auto HDR switches the panel to HDR for any fullscreen video,
+            # even SDR ones, which blanks the screen.
+            cm_auto_hdr = 0;
+          };
         cursor = {
           no_hardware_cursors = true;
           warp_on_change_workspace = 1;
